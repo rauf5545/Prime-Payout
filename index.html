@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>Prime Payout | Premium Earning Platform</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: radial-gradient(ellipse at 20% 30%, #0a0a0a, #0f0c29, #1a1a2e);
+      color: #ffffff;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    /* Animated Background */
+    .bg-animation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+    }
+    
+    .bg-animation::before {
+      content: '';
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 50%, rgba(251, 191, 36, 0.08), transparent 50%);
+      animation: rotateBg 20s linear infinite;
+    }
+    
+    @keyframes rotateBg {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Glass Morphism 3.0 */
+    .glass-card {
+      background: rgba(15, 20, 40, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(251, 191, 36, 0.15);
+      border-radius: 32px;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .glass-card::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(251, 191, 36, 0.1), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    
+    .glass-card:hover::after {
+      opacity: 1;
+    }
+    
+    .glass-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(251, 191, 36, 0.4);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 20px rgba(251, 191, 36, 0.2);
+    }
+    
+    /* 3D Logo */
+    .logo-3d {
+      position: relative;
+      transform-style: preserve-3d;
+      animation: logoFloat 4s ease-in-out infinite;
+    }
+    
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0px) rotateX(0deg); }
+      50% { transform: translateY(-10px) rotateX(5deg); }
+    }
+    
+    .logo-ring {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      border: 2px solid rgba(251, 191, 36, 0.3);
+      border-radius: 50%;
+      animation: ringRotate 8s linear infinite;
+    }
+    
+    @keyframes ringRotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Gradient Text */
+    .gradient-text {
+      background: linear-gradient(135deg, #fbbf24, #ffd700, #f59e0b, #fbbf24);
+      background-size: 300% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: textFlow 3s linear infinite;
+    }
+    
+    @keyframes textFlow {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+    
+    /* Neon Button */
+    .btn-primary {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0a0a0a;
+      font-weight: 800;
+      padding: 14px 28px;
+      border-radius: 60px;
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+      width: 100%;
+      font-size: 16px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 5px 20px rgba(251, 191, 36, 0.3);
+    }
+    
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transition: left 0.5s;
+    }
+    
+    .btn-primary:hover::before {
+      left: 100%;
+    }
+    
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+    
+    /* Animated Stats Card */
+    .stat-card {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.05));
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      border-radius: 24px;
+      padding: 12px;
+      text-align: center;
+      transition: all 0.3s;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-5px);
+      border-color: #fbbf24;
+    }
+    
+    .stat-number {
+      font-size: 28px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #fbbf24, #ffd700);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    
+    /* Feature Card */
+    .feature-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 24px;
+      padding: 20px;
+      text-align: center;
+      transition: all 0.3s;
+    }
+    
+    .feature-card:hover {
+      transform: translateY(-5px);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.05));
+      border-color: rgba(251, 191, 36, 0.3);
+    }
+    
+    .feature-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(245, 158, 11, 0.1));
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: #fbbf24;
+      margin: 0 auto 15px;
+      transition: all 0.3s;
+    }
+    
+    .feature-card:hover .feature-icon {
+      transform: scale(1.1) rotate(5deg);
+    }
+    
+    /* Withdrawal Card */
+    .withdrawal-card {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(220, 38, 38, 0.05));
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .withdrawal-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.2), transparent);
+      animation: pulseRed 3s ease-in-out infinite;
+    }
+    
+    @keyframes pulseRed {
+      0%, 100% { opacity: 0.5; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+    
+    /* Step Card */
+    .step-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 24px;
+      transition: all 0.3s;
+    }
+    
+    .step-card:hover {
+      background: rgba(251, 191, 36, 0.1);
+      transform: translateX(5px);
+    }
+    
+    .step-number {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 20px;
+      color: #0a0a0a;
+      flex-shrink: 0;
+    }
+    
+    /* FAQ Styles */
+    .faq-item {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 20px;
+      padding: 16px;
+      transition: all 0.3s;
+    }
+    
+    .faq-item.active {
+      background: rgba(251, 191, 36, 0.1);
+    }
+    
+    .faq-question {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+      font-size: 13px;
+      color: #9ca3af;
+      margin-top: 0;
+    }
+    
+    .faq-item.active .faq-answer {
+      max-height: 200px;
+      margin-top: 12px;
+    }
+    
+    /* Marquee Text */
+    .marquee {
+      background: rgba(251, 191, 36, 0.1);
+      padding: 12px;
+      border-radius: 60px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    
+    .marquee-content {
+      display: inline-block;
+      animation: marquee 20s linear infinite;
+      padding-right: 100%;
+    }
+    
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #1a1a2e;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      border-radius: 10px;
+    }
+    
+    /* Animations */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .animate-fadeUp {
+      animation: fadeUp 0.6s ease-out forwards;
+    }
+    
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+    .delay-5 { animation-delay: 0.5s; }
+    
+    /* Safe Area */
+    .safe-top {
+      padding-top: constant(safe-area-inset-top);
+      padding-top: env(safe-area-inset-top);
+    }
+    
+    .safe-bottom {
+      padding-bottom: constant(safe-area-inset-bottom);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Background -->
+  <div class="bg-animation"></div>
+
+  <!-- Announcement Bar -->
+  <div id="announcementBar" class="fixed top-0 left-0 right-0 z-50 hidden" style="background: linear-gradient(90deg, #fbbf24, #f59e0b);">
+    <div class="marquee">
+      <div class="marquee-content">
+        <i class="fas fa-bullhorn mr-2"></i>
+        <span id="announcementText">Welcome to Prime Payout!</span>
+        <i class="fas fa-star ml-4 mr-2"></i>
+        <span>Min Withdrawal: 10,000 Coins</span>
+        <i class="fas fa-gem ml-4"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="max-w-md mx-auto px-4 pb-24 safe-top" style="margin-top: 50px;">
+    
+    <!-- Logo Section -->
+    <div class="flex justify-center mb-6 animate-fadeUp">
+      <div class="logo-3d text-center">
+        <div class="logo-ring" style="position: relative; width: auto; height: auto; border: none;">
+          <div class="relative">
+            <div class="absolute inset-0 bg-amber-500/20 blur-2xl rounded-full"></div>
+            <div class="glass-card p-4 rounded-full relative z-10">
+              <i class="fas fa-gem text-5xl text-amber-400"></i>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3">
+          <span class="text-2xl font-black gradient-text">PRIME PAYOUT</span>
+          <div class="flex justify-center gap-2 mt-1">
+            <span class="text-[10px] bg-amber-500/20 px-2 py-0.5 rounded-full">OFFICIAL</span>
+            <span class="text-[10px] bg-green-500/20 px-2 py-0.5 rounded-full">VERIFIED</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Hero Section -->
+    <div class="text-center mb-8 animate-fadeUp delay-1">
+      <h1 id="heroTitle" class="text-3xl font-black leading-tight mb-3">
+        Earn <span class="gradient-text">Real Money</span><br>With Prime Payout
+      </h1>
+      <p id="heroDesc" class="text-gray-300 text-sm leading-relaxed px-2">
+        Complete tasks, watch ads, refer friends - earn instantly!
+      </p>
+    </div>
+
+    <!-- Download Card -->
+    <div class="glass-card p-5 mb-6 animate-fadeUp delay-2">
+      <div class="flex items-center gap-4">
+        <div class="relative">
+          <div class="absolute inset-0 bg-green-400/30 blur-md rounded-full"></div>
+          <i class="fab fa-android text-5xl text-green-400 relative z-10"></i>
+        </div>
+        <div class="flex-1">
+          <p class="text-xs text-gray-400">Latest Version</p>
+          <p class="text-2xl font-black text-amber-400" id="versionDisplay">v2.0.0</p>
+          <p class="text-xs text-gray-500">Android 5.0+ | 28MB</p>
+        </div>
+        <button id="downloadBtn" class="bg-gradient-to-r from-amber-500 to-orange-500 text-black font-bold px-6 py-3 rounded-full text-sm active:scale-95 transition shadow-lg shadow-amber-500/30">
+          <i class="fas fa-download mr-1"></i> GET
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-3 gap-3 mb-6">
+      <div class="stat-card animate-fadeUp delay-3">
+        <i class="fas fa-users text-amber-400 text-lg mb-1 block"></i>
+        <div class="stat-number" id="statUsers">100K+</div>
+        <div class="text-[10px] text-gray-400">Active Users</div>
+      </div>
+      <div class="stat-card animate-fadeUp delay-4">
+        <i class="fas fa-rupee-sign text-amber-400 text-lg mb-1 block"></i>
+        <div class="stat-number" id="statPayout">10M+</div>
+        <div class="text-[10px] text-gray-400">Total Payout</div>
+      </div>
+      <div class="stat-card animate-fadeUp delay-5">
+        <i class="fas fa-star text-amber-400 text-lg mb-1 block"></i>
+        <div class="stat-number" id="statRating">4.9</div>
+        <div class="text-[10px] text-gray-400">Rating</div>
+      </div>
+    </div>
+
+    <!-- Minimum Withdrawal Info Card -->
+    <div class="withdrawal-card glass-card p-5 mb-6 animate-fadeUp delay-1">
+      <div class="flex items-center justify-between relative z-10">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 bg-red-500/20 rounded-full flex items-center justify-center">
+            <i class="fas fa-hand-holding-usd text-2xl text-red-400"></i>
+          </div>
+          <div>
+            <p class="text-xs text-gray-400">Minimum Withdrawal</p>
+            <p class="text-2xl font-black text-red-400">10,000 Coins</p>
+          </div>
+        </div>
+        <div class="text-right">
+          <i class="fas fa-shield-alt text-2xl text-green-400"></i>
+          <p class="text-[10px] text-gray-400">Secure</p>
+        </div>
+      </div>
+      <div class="flex gap-2 mt-3 relative z-10">
+        <span class="text-[10px] bg-white/10 px-2 py-1 rounded-full">JazzCash</span>
+        <span class="text-[10px] bg-white/10 px-2 py-1 rounded-full">EasyPaisa</span>
+        <span class="text-[10px] bg-white/10 px-2 py-1 rounded-full">24-48 Hours</span>
+      </div>
+    </div>
+
+    <!-- Features Section -->
+    <h2 class="text-xl font-bold mb-4 flex items-center gap-2 animate-fadeUp delay-1">
+      <i class="fas fa-crown text-amber-400 text-sm"></i>
+      Premium Features
+    </h2>
+    
+    <div class="grid grid-cols-2 gap-3 mb-8">
+      <div class="feature-card animate-fadeUp delay-2">
+        <div class="feature-icon mx-auto"><i class="fas fa-tasks"></i></div>
+        <h3 class="font-bold text-sm">Daily Tasks</h3>
+        <p class="text-xs text-gray-400 mt-1">YouTube, FB, TikTok</p>
+      </div>
+      
+      <div class="feature-card animate-fadeUp delay-3">
+        <div class="feature-icon mx-auto"><i class="fas fa-bolt"></i></div>
+        <h3 class="font-bold text-sm">Instant Payout</h3>
+        <p class="text-xs text-gray-400 mt-1">JazzCash/EasyPaisa</p>
+      </div>
+      
+      <div class="feature-card animate-fadeUp delay-4">
+        <div class="feature-icon mx-auto"><i class="fas fa-users"></i></div>
+        <h3 class="font-bold text-sm">Referral Bonus</h3>
+        <p class="text-xs text-gray-400 mt-1">50 coins/friend</p>
+      </div>
+      
+      <div class="feature-card animate-fadeUp delay-5">
+        <div class="feature-icon mx-auto"><i class="fas fa-chart-line"></i></div>
+        <h3 class="font-bold text-sm">VIP Investment</h3>
+        <p class="text-xs text-gray-400 mt-1">100 coins/day</p>
+      </div>
+    </div>
+
+    <!-- How It Works -->
+    <h2 class="text-xl font-bold mb-4 flex items-center gap-2 animate-fadeUp delay-1">
+      <i class="fas fa-play-circle text-amber-400 text-sm"></i>
+      How It Works
+    </h2>
+    
+    <div class="space-y-3 mb-8">
+      <div class="step-card animate-fadeUp delay-2">
+        <div class="step-number">1</div>
+        <div class="flex-1">
+          <p class="font-bold">Download App</p>
+          <p class="text-xs text-gray-400">Get Prime Payout APK</p>
+        </div>
+        <i class="fas fa-arrow-right text-gray-500"></i>
+      </div>
+      
+      <div class="step-card animate-fadeUp delay-3">
+        <div class="step-number">2</div>
+        <div class="flex-1">
+          <p class="font-bold">Create Account</p>
+          <p class="text-xs text-gray-400">Sign up & complete profile</p>
+        </div>
+        <i class="fas fa-arrow-right text-gray-500"></i>
+      </div>
+      
+      <div class="step-card animate-fadeUp delay-4">
+        <div class="step-number">3</div>
+        <div class="flex-1">
+          <p class="font-bold">Start Earning</p>
+          <p class="text-xs text-gray-400">Complete tasks & withdraw 10,000+ coins</p>
+        </div>
+        <i class="fas fa-check-circle text-green-400"></i>
+      </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <h2 class="text-xl font-bold mb-4 flex items-center gap-2 animate-fadeUp delay-1">
+      <i class="fas fa-question-circle text-amber-400 text-sm"></i>
+      Frequently Asked Questions
+    </h2>
+    
+    <div class="space-y-3 mb-8">
+      <div class="faq-item animate-fadeUp delay-2">
+        <div class="faq-question">
+          <span class="font-semibold text-sm">❓ What is Prime Payout?</span>
+          <i class="fas fa-chevron-down text-amber-400 text-xs transition-transform"></i>
+        </div>
+        <div class="faq-answer">
+          Prime Payout is a premium earning platform where you earn real money by completing simple tasks, watching ads, and referring friends.
+        </div>
+      </div>
+      
+      <div class="faq-item animate-fadeUp delay-3">
+        <div class="faq-question">
+          <span class="font-semibold text-sm">💰 Minimum withdrawal?</span>
+          <i class="fas fa-chevron-down text-amber-400 text-xs transition-transform"></i>
+        </div>
+        <div class="faq-answer">
+          Minimum withdrawal is 10,000 coins to JazzCash or EasyPaisa. Withdrawals are processed within 24-48 hours.
+        </div>
+      </div>
+      
+      <div class="faq-item animate-fadeUp delay-4">
+        <div class="faq-question">
+          <span class="font-semibold text-sm">🎁 Is it free?</span>
+          <i class="fas fa-chevron-down text-amber-400 text-xs transition-transform"></i>
+        </div>
+        <div class="faq-answer">
+          Yes, Prime Payout is completely free to download and use. No hidden charges or fees.
+        </div>
+      </div>
+      
+      <div class="faq-item animate-fadeUp delay-5">
+        <div class="faq-question">
+          <span class="font-semibold text-sm">📈 How to earn 10,000 coins?</span>
+          <i class="fas fa-chevron-down text-amber-400 text-xs transition-transform"></i>
+        </div>
+        <div class="faq-answer">
+          Complete daily tasks (50-200 coins each), refer friends (50 coins each), invest in VIP plans (100 coins/day), and watch special ads.
+        </div>
+      </div>
+    </div>
+
+    <!-- Support Section -->
+    <div class="grid grid-cols-2 gap-3 mb-8 animate-fadeUp delay-1">
+      <a id="whatsappLink" href="#" class="glass-card p-4 text-center active:scale-95 transition flex items-center justify-center gap-2">
+        <i class="fab fa-whatsapp text-xl text-green-400"></i>
+        <span class="text-sm font-semibold">WhatsApp</span>
+      </a>
+      
+      <a id="telegramLink" href="#" class="glass-card p-4 text-center active:scale-95 transition flex items-center justify-center gap-2">
+        <i class="fab fa-telegram text-xl text-blue-400"></i>
+        <span class="text-sm font-semibold">Telegram</span>
+      </a>
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center text-[10px] text-gray-500 py-4 border-t border-white/10">
+      <p>© 2026 Prime Payout. All rights reserved.</p>
+      <p class="mt-1">💰 Min Withdrawal: 10,000 Coins | ⚡ Instant Payout</p>
+      <p class="mt-1">🔒 Secure & Verified Platform</p>
+    </div>
+  </div>
+
+  <!-- Download Modal -->
+  <div id="downloadModal" class="fixed inset-0 bg-black/90 backdrop-blur-xl z-50 hidden items-center justify-center p-4">
+    <div class="glass-card p-6 max-w-sm w-full text-center">
+      <div class="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+        <i class="fas fa-check-circle text-4xl text-green-400"></i>
+      </div>
+      <h3 class="text-xl font-bold mb-2">Download Started!</h3>
+      <p class="text-gray-300 text-sm mb-5">Your APK download will begin shortly.</p>
+      <button id="closeModalBtn" class="btn-primary">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyBT2bE7oCFl8NoR-_l1ahhUwrNv1hCXUVE",
+      authDomain: "prime-portfolio-7ee10.firebaseapp.com",
+      databaseURL: "https://prime-portfolio-7ee10-default-rtdb.firebaseio.com",
+      projectId: "prime-portfolio-7ee10",
+      storageBucket: "prime-portfolio-7ee10.firebasestorage.app",
+      messagingSenderId: "219678416068",
+      appId: "1:219678416068:web:84bdd23757071292e5bd91"
+    };
+    
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    
+    // Load all data from Firebase
+    function loadData() {
+      db.ref('app_version').on('value', (snap) => {
+        const data = snap.val() || { version: '2.0.0', apkLink: '#' };
+        document.getElementById('versionDisplay').innerText = `v${data.version}`;
+        window.apkLink = data.apkLink;
+      });
+      
+      db.ref('hero').on('value', (snap) => {
+        const data = snap.val() || {
+          title: 'Earn <span class="gradient-text">Real Money</span><br>With Prime Payout',
+          description: 'Complete tasks, watch ads, refer friends - earn instantly!'
+        };
+        document.getElementById('heroTitle').innerHTML = data.title;
+        document.getElementById('heroDesc').innerText = data.description;
+      });
+      
+      db.ref('stats').on('value', (snap) => {
+        const data = snap.val() || { users: '100K+', payout: '10M+', rating: '4.9' };
+        document.getElementById('statUsers').innerText = data.users;
+        document.getElementById('statPayout').innerText = data.payout;
+        document.getElementById('statRating').innerText = data.rating;
+      });
+      
+      db.ref('announcement').on('value', (snap) => {
+        const text = snap.val();
+        const bar = document.getElementById('announcementBar');
+        const textElem = document.getElementById('announcementText');
+        if (text && text.trim()) {
+          textElem.innerText = text;
+          bar.classList.remove('hidden');
+        } else {
+          bar.classList.add('hidden');
+        }
+      });
+      
+      db.ref('social_links').on('value', (snap) => {
+        const data = snap.val() || {
+          whatsapp: 'https://wa.me/9234567890',
+          telegram: 'https://t.me/primepayout'
+        };
+        document.getElementById('whatsappLink').href = data.whatsapp;
+        document.getElementById('telegramLink').href = data.telegram;
+      });
+    }
+    
+    // FAQ Toggle
+    document.querySelectorAll('.faq-item').forEach(item => {
+      const question = item.querySelector('.faq-question');
+      question.addEventListener('click', () => {
+        item.classList.toggle('active');
+        const icon = question.querySelector('i:last-child');
+        icon.style.transform = item.classList.contains('active') ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
+    });
+    
+    // Download Function
+    function startDownload() {
+      const modal = document.getElementById('downloadModal');
+      modal.style.display = 'flex';
+      
+      if (window.apkLink && window.apkLink !== '#') {
+        window.open(window.apkLink, '_blank');
+      } else {
+        const link = document.createElement('a');
+        link.href = '#';
+        link.download = 'PrimePayout.apk';
+        link.click();
+      }
+      
+      setTimeout(() => {
+        modal.style.display = 'none';
+      }, 3000);
+    }
+    
+    // Event Listeners
+    document.getElementById('downloadBtn').addEventListener('click', startDownload);
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      document.getElementById('downloadModal').style.display = 'none';
+    });
+    
+    // Mouse move effect for glass cards
+    document.querySelectorAll('.glass-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        card.style.setProperty('--x', `${x}%`);
+        card.style.setProperty('--y', `${y}%`);
+      });
+    });
+    
+    // Load data on start
+    loadData();
+  </script>
+</body>
+</html>
